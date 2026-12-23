@@ -1,0 +1,27 @@
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Go build and test output
+backend/bin/
+backend/tmp/
+*.test
+coverage.out
+coverage.html
+
+# Frontend dependencies and output
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# Local tools and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
