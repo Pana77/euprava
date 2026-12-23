@@ -4,7 +4,7 @@ A university project for discovering, inspecting, exporting, and publishing publ
 
 ## Project status
 
-Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints, and initial tests. The frontend, authentication, and dataset features are planned for later phases. See [Backend setup](backend/README.md) for local startup instructions.
+Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints, and initial tests. Phase 3 adds a responsive frontend with a demonstration catalog and Serbian localization. Authentication and live dataset features are planned for later phases. See [Backend setup](backend/README.md) for local startup instructions.
 
 ## Planned stack
 
