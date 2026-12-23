@@ -1,6 +1,6 @@
 # Backend
 
-The Go API uses Gin and PostgreSQL. The initial implementation provides health endpoints and a separate migration command. Dataset endpoints and authentication are planned for later phases.
+The Go API uses Gin and PostgreSQL. It provides health checks, migrations, and a read-only public catalog. Authentication and publishing remain planned.
 
 ## Local setup
 
@@ -20,3 +20,11 @@ Visit `http://localhost:8080/health/live` and `http://localhost:8080/health/read
 ## Tests
 
 Run `go test ./...` and `go vet ./...` from `backend/`. The migration integration test requires `TEST_DATABASE_URL` pointing to a dedicated disposable PostgreSQL database. Without it, the test is skipped. The test applies migrations twice to check repeatability.
+
+## Catalog demonstration
+
+After starting PostgreSQL and applying migrations, load optional demonstration data with `go run ./cmd/seed` from `backend/` using the same DATABASE_URL. The seed is repeatable and marks its datasets as demonstrations.
+
+Start the server with `go run ./cmd/server`. The frontend development server proxies /api requests to http://localhost:8080. When using the frontend Docker image, the proxy targets host.docker.internal:8080.
+
+Public API documentation is in [OpenAPI](../docs/openapi.yaml). Search supports title, description, category, publisher, date ranges, sorting and pagination. All current datasets support CSV and JSON. Record previews and downloads accept a query filter. Exports are limited to 10000 matching records.

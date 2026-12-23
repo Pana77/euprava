@@ -1,24 +1,24 @@
 # Database design
 
-This is the proposed logical schema. SQL migrations will be created during backend development.
+## Current schema
+The initial migration is `backend/migrations/001_initial.sql`. The migration runner records applied filenames in `schema_migrations` and uses a PostgreSQL advisory transaction lock.
 
-| Table | Purpose and key relationships |
+| Table | Responsibility |
 | --- | --- |
-| `users` | Local identity reference, unique by OIDC issuer and subject |
-| `publishers` | Institutions responsible for datasets |
-| `publisher_memberships` | Associates users with authorized publishers |
-| `categories` | Catalog categories |
-| `datasets` | Metadata, publisher reference, status, and current published version |
-| `dataset_categories` | Many-to-many dataset and category links |
-| `dataset_versions` | Immutable content versions, schema, creation time, and publication state |
-| `dataset_records` | Structured rows linked to a version, stored as JSONB |
-| `validation_reports` | Version-linked validation results and issue counts |
-| `subscriptions` | Unique user and dataset pairs |
-| `notifications` | User notification history and read state |
-| `notification_preferences` | User delivery settings |
-| `notification_jobs` | Pending deliveries, retry state, and deduplication keys |
-| `integration_submissions` | Source, external identifier, payload hash, review state, and resulting version reference |
+| publishers | Institutions responsible for datasets |
+| users | Unique external identity by issuer and subject |
+| publisher_memberships | Many-to-many user and publisher membership |
+| categories | Catalog category names |
+| datasets | Publisher, metadata, status and timestamps |
+| dataset_categories | Many-to-many dataset and category links |
+| dataset_versions | Numbered versions belonging to a dataset |
+| dataset_records | JSONB rows keyed by version and row number |
+| validation_reports | Version-linked validation results |
 
-Use primary and foreign keys, unique constraints for version numbers within a dataset, and timestamps in UTC. Index dataset publication dates, publisher references, category links, and version records. Use PostgreSQL text search for catalog queries. Store record schemas with their versions so validation and historical previews remain reproducible.
+A dataset belongs to one publisher and can have several categories and versions. Each version can contain many records and validation reports. The public catalog selects the latest published version. Foreign keys and uniqueness constraints protect relationships.
 
-Start with bounded uploads and moderate dataset sizes. Published content is immutable. Publication and notification-job creation should be atomic. Retention and deletion rules require a separate decision before implementation.
+## Planned extensions
+Migration 002 adds subscriptions, notifications, delivery preferences, and notification jobs. Integration submissions require a future migration. The internal workflow validates versions before publication and creates notification jobs in the same transaction. Authenticated write routes remain pending. Store notification jobs atomically with publication when that workflow is added.
+
+## Migration practice
+Add a new numbered SQL file for each schema change. Do not edit an applied migration. Run migrations against a disposable database in tests. The demo seed is separate from migrations and must remain optional.

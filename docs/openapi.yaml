@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: OpenGov Serbia Catalog API
+  version: 0.4.0
+  description: Public catalog endpoints implemented in phase 4. Other endpoints remain planned.
+paths:
+  /api/v1/datasets:
+    get:
+      summary: Search published datasets
+      parameters:
+        - {name: query, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: publisher, in: query, schema: {type: string}}
+        - {name: format, in: query, schema: {type: string, enum: [csv, json]}, description: Both formats are supported for every published dataset.}
+        - {name: publishedFrom, in: query, schema: {type: string, format: date}}
+        - {name: publishedTo, in: query, schema: {type: string, format: date}}
+        - {name: updatedFrom, in: query, schema: {type: string, format: date}}
+        - {name: updatedTo, in: query, schema: {type: string, format: date}}
+        - {name: sort, in: query, schema: {type: string, enum: [updated, published, title]}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 100000}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Paginated catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Dataset'}}
+                  total: {type: integer}
+                  page: {type: integer}
+                  limit: {type: integer}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '500': {description: Catalog unavailable}
+  /api/v1/datasets/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    get:
+      summary: Read published dataset metadata
+      responses:
+        '200':
+          description: Dataset metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Dataset'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Dataset not found}
+  /api/v1/datasets/{id}/records:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    get:
+      summary: Preview current published records
+      parameters:
+        - {name: query, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200': {description: Paginated records with items, total, page and limit}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Dataset not found}
+  /api/v1/datasets/{id}/statistics:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    get:
+      summary: Read record count and numeric column summaries
+      responses:
+        '200': {description: Statistics with recordCount and numericColumns}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Dataset not found}
+  /api/v1/datasets/{id}/download:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    get:
+      summary: Download matching records
+      parameters:
+        - {name: format, in: query, schema: {type: string, enum: [csv, json], default: json}}
+        - {name: query, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: Export file
+          content:
+            application/json: {schema: {type: array, items: {type: object}}}
+            text/csv: {schema: {type: string}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Dataset not found}
+        '413': {description: More than 10000 matching records}
+  /api/v1/datasets/{id}/versions:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    get:
+      summary: List published versions
+      responses:
+        '200': {description: Published version identifiers and timestamps}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Dataset not found}
+  /api/v1/datasets/{id}/versions/{versionId}/validation:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+      - {name: versionId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Read validation report for a published version
+      responses:
+        '200': {description: Validation result and issues}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Report or dataset not found}
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    BadRequest: {description: Invalid request parameters}
+  schemas:
+    Dataset:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        description: {type: string}
+        publisher: {type: string}
+        categories: {type: array, items: {type: string}}
+        versionId: {type: string, format: uuid}
+        publishedAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        demo: {type: boolean}

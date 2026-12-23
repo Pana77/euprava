@@ -4,7 +4,7 @@ A university project for discovering, inspecting, exporting, and publishing publ
 
 ## Project status
 
-Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints, and initial tests. Phase 3 adds a responsive frontend with a demonstration catalog and Serbian localization. Authentication and live dataset features are planned for later phases. See [Backend setup](backend/README.md) for local startup instructions.
+Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints, and initial tests. Phase 3 adds a responsive frontend with a demonstration catalog and Serbian localization. Phase 4 connects the catalog to PostgreSQL through the public API. Authentication and publishing remain planned. See [Backend setup](backend/README.md) for local startup instructions.
 
 ## Planned stack
 
@@ -18,9 +18,9 @@ Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints,
 
 ## Repository guide
 
-- `backend/` contains the planned Go API and database migrations.
-- `frontend/` contains the planned React application.
-- `infrastructure/` contains local service configuration.
+- `backend/` contains the Go API, database migrations, and optional demo seed.
+- `frontend/` contains the React application and localization resources.
+- `infrastructure/` is reserved for additional service configuration.
 - `docs/` contains architecture, database, integration, and delivery plans.
 
 ## Documentation
@@ -29,6 +29,10 @@ Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints,
 - [Database design](docs/database.md)
 - [Proposed MUP integration contracts](docs/integrations.md)
 - [Development roadmap](docs/roadmap.md)
+- [API guide](docs/API.md)
+- [Security](docs/SECURITY.md)
+- [Integration boundaries](docs/INTEGRATION.md)
+- [Development](docs/DEVELOPMENT.md)
 
 ## Conventions
 
@@ -36,6 +40,6 @@ Source code, technical documentation, API names, and commit messages use English
 
 ## Getting started
 
-Follow the roadmap to implement the application in small phases. Startup commands and environment setup will be documented when the corresponding services are available.
+Follow the [development guide](docs/DEVELOPMENT.md) for Windows startup and test commands. The current Compose configuration runs PostgreSQL only.
 
 Version baseline: [Technology versions](docs/versions.md).
