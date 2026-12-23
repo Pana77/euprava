@@ -53,13 +53,10 @@ describe('Portal', () => {
     fireEvent.click(retry)
     await screen.findByRole('link', { name: /Mesečna statistika saobraćaja/ })
   })
-  it('keeps protected sections unavailable until authentication is configured', async () => {
+  it('does not expose protected content without an authentication provider', async () => {
     window.history.replaceState(null, '', '/#/account')
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Korisnički nalog' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('link', { name: 'Obaveštenja' }))
-    await screen.findByRole('heading', { name: 'Obaveštenja' })
-    fireEvent.click(screen.getByRole('link', { name: 'Prijava' }))
-    expect(await screen.findByRole('button', { name: 'Prijava' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('alert').textContent).toContain('Prijava')
   })
 })

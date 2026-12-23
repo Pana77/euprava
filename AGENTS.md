@@ -21,7 +21,7 @@ This repository contains the OpenGov Serbia open data portal, a university proje
 ## Architecture
 - Go and Gin serve the REST API under `/api/v1`. PostgreSQL stores metadata and versioned records. Use parameterized SQL and ordered migrations.
 - React, TypeScript, and Vite provide the responsive interface. Use a shared API client and accessible controls.
-- Docker Compose currently runs PostgreSQL. Keycloak and full application orchestration remain planned.
+- Docker Compose runs PostgreSQL and Keycloak with a separate database. Full application orchestration remains planned.
 - Use Keycloak OIDC Authorization Code Flow with PKCE for the browser. The API must validate access tokens and enforce roles and resource ownership before protected functionality is released.
 - See [architecture](docs/architecture.md), [database](docs/database.md), [API](docs/API.md), [security](docs/SECURITY.md), and [integration](docs/INTEGRATION.md).
 

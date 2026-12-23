@@ -33,6 +33,7 @@ Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints,
 - [Security](docs/SECURITY.md)
 - [Integration boundaries](docs/INTEGRATION.md)
 - [Development](docs/DEVELOPMENT.md)
+- [Single sign-on](docs/SSO.md)
 
 ## Conventions
 

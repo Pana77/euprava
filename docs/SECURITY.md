@@ -12,4 +12,4 @@ Use Authorization Code Flow with PKCE for the browser. Keep access tokens in mem
 Use HTTPS, explicit allowed origins, request size limits, appropriate timeouts, and environment-managed secrets. Keep databases private in deployed environments. Review dependency updates and test authorization failures. MUP submissions must contain only approved aggregated data with privacy thresholds agreed with the teammate.
 
 ## Limitations
-The current Compose file is for local PostgreSQL development. Keycloak, protected routes, publication approval, and production TLS are pending. Do not deploy the current development setup as a production service.
+The current Compose file is for local PostgreSQL development. Keycloak is configured for local development. Production TLS and deployment hardening remain pending. Do not deploy the current development setup as a production service.

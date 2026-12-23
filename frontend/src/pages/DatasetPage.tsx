@@ -1,3 +1,4 @@
+import { SubscriptionButton } from '../components/SubscriptionButton'
 import { useCallback, useState } from 'react'
 import { type Dataset, type Page, type Statistics, getDataset, getRecords, getStatistics, getVersions, downloadUrl } from '../api/catalog'
 import { datasetDescription, datasetTitle } from '../components/DatasetCard'
@@ -54,7 +55,7 @@ export function DatasetPage({ id, t, visualization }: { id: string; t: Text; vis
     {!dataset ? <ResourceState error={error} retry={retry} t={t} /> : <>
       {dataset.demo && <p className="badge">{t.demo}</p>}
       <h1>{datasetTitle(dataset, t)}</h1><p>{datasetDescription(dataset, t)}</p>
-      <p>{t.publisher}: {dataset.publisher}</p>
+      <p>{t.publisher}: {dataset.publisher}</p><SubscriptionButton id={id} t={t} />
       <nav className="actions" aria-label={t.details}>
         <a href={'#/datasets/' + encodeURIComponent(id)}>{t.details}</a>
         <a href={'#/datasets/' + encodeURIComponent(id) + '/visualization'}>{t.chart}</a>

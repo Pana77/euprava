@@ -66,5 +66,16 @@
   "adminUnavailable": "Administracija zahteva prijavu i proveru administratorskih dozvola.",
   "notFound": "Stranica nije pronađena",
   "scriptLatin": "Latinica",
-  "scriptCyrillic": "Ćirilica"
+  "scriptCyrillic": "Ćirilica",
+  "loginRequired": "Prijavite se da biste pristupili svom nalogu.",
+  "logout": "Odjava",
+  "subject": "Korisnički identifikator",
+  "roles": "Uloge",
+  "forbidden": "Nemate potrebne dozvole.",
+  "datasetID": "ID skupa",
+  "versionID": "ID verzije",
+  "publishAction": "Objavi verziju",
+  "publishedSuccess": "Verzija je objavljena.",
+  "subscribe": "Prati skup",
+  "unsubscribe": "Prestani da pratiš"
 }

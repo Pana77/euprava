@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: OpenGov Serbia Catalog API
-  version: 0.4.0
-  description: Public catalog endpoints implemented in phase 4. Other endpoints remain planned.
+  title: OpenGov Serbia API
+  version: 0.5.0
+  description: Public catalog and protected OpenGov endpoints. Protected routes require a Keycloak access token.
 paths:
   /api/v1/datasets:
     get:
@@ -94,6 +94,39 @@ paths:
         '200': {description: Published version identifiers and timestamps}
         '400': {$ref: '#/components/responses/BadRequest'}
         '404': {description: Dataset not found}
+    post:
+      summary: Submit a dataset version for validation
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schema, records]
+              properties:
+                schema:
+                  type: object
+                  required: [fields]
+                  properties:
+                    fields:
+                      type: object
+                      additionalProperties:
+                        type: object
+                        required: [type]
+                        properties:
+                          type: {type: string, enum: [string, number, boolean]}
+                          required: {type: boolean}
+                records:
+                  type: array
+                  maxItems: 10000
+                  items: {type: object}
+      responses:
+        '201': {description: Version identifier and validation report}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Publisher role required}
+        '404': {description: Dataset not found or publisher membership missing}
   /api/v1/datasets/{id}/versions/{versionId}/validation:
     parameters:
       - {$ref: '#/components/parameters/Id'}
@@ -104,7 +137,95 @@ paths:
         '200': {description: Validation result and issues}
         '400': {$ref: '#/components/responses/BadRequest'}
         '404': {description: Report or dataset not found}
+  /api/v1/me:
+    get:
+      summary: Read the authenticated identity and realm roles
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Subject and roles}
+        '401': {description: Invalid or missing access token}
+        '503': {description: Authentication is not configured}
+  /api/v1/me/subscriptions:
+    get:
+      summary: List subscribed dataset identifiers
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Dataset identifiers in items}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Citizen role required}
+  /api/v1/me/notifications:
+    get:
+      summary: Read notification history
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Version identifiers in versionIds}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Citizen role required}
+  /api/v1/me/notification-preferences:
+    patch:
+      summary: Update in-app delivery preference
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [inAppEnabled]
+              properties:
+                inAppEnabled: {type: boolean}
+      responses:
+        '204': {description: Preference saved}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Citizen role required}
+  /api/v1/datasets/{id}/subscriptions:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    post:
+      summary: Subscribe to a dataset
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Subscribed}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Citizen role required}
+        '404': {description: Dataset not found}
+    delete:
+      summary: Unsubscribe from a dataset
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Unsubscribed}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Citizen role required}
+  /api/v1/admin/datasets:
+    get:
+      summary: List datasets for review
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Dataset identifiers, titles and statuses}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Administrator role required}
+  /api/v1/admin/datasets/{id}/versions/{versionId}/publish:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+      - {name: versionId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: Publish a validated dataset version
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Published}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: Invalid or missing access token}
+        '403': {description: Administrator role required}
+        '404': {description: Dataset or version not found}
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   parameters:
     Id:
       name: id

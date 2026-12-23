@@ -21,6 +21,6 @@ The request path is browser, Vite proxy, Gin route, catalog handler, SQL reposit
 - `frontend/src/localization` contains Serbian translations.
 
 ## Planned components
-The workflow package provides internal version creation, publication, subscriptions, and notification delivery. The quality package validates schemas and records. Published version history is available through the public API. Authenticated write routes remain pending. Add Keycloak with a shared realm, separate OpenID Connect clients, and backend token verification. Compose currently starts only PostgreSQL. Full service orchestration is planned.
+The workflow package provides version creation, publication, subscriptions, and notification delivery. The quality package validates schemas and records. Published version history is available through the public API. Protected routes enforce Keycloak roles and publisher membership for version uploads. See [SSO](SSO.md). Compose starts PostgreSQL and Keycloak with a separate database. Full application orchestration is planned.
 
 Keep the backend a modular monolith. A single deployable API keeps the project understandable and allows clear package boundaries. See [security](SECURITY.md) and [integration](INTEGRATION.md) for planned trust boundaries.

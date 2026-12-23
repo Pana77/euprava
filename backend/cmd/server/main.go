@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Pana77/euprava/backend/internal/auth"
 	"github.com/Pana77/euprava/backend/internal/config"
 	"github.com/Pana77/euprava/backend/internal/database"
 	"github.com/Pana77/euprava/backend/internal/routes"
@@ -47,7 +48,8 @@ func main() {
 			}
 		}
 	}()
-	server := &http.Server{Addr: cfg.Address, Handler: routes.New(db), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	verifier := auth.NewVerifier(os.Getenv("OIDC_ISSUER"), os.Getenv("OIDC_JWKS_URL"), os.Getenv("OIDC_AUDIENCE"))
+	server := &http.Server{Addr: cfg.Address, Handler: routes.New(db, verifier), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
