@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = keycloak.listenForAuthChanges(update)
     keycloak.initializeAuth().then(() => {
       if (!active) return
-      if (keycloak.authSnapshot().authenticated) keycloak.restoreRoute()
+      keycloak.restoreRoute()
       update()
     }).catch(() => {
       if (active) setState({ ...empty, status: 'unavailable' })

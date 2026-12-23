@@ -157,8 +157,7 @@ func (h Handler) CreateVersion(c *gin.Context) {
 		return
 	}
 	var publisher string
-	err := h.DB.QueryRowContext(c.Request.Context(), `SELECT d.publisher_id FROM datasets d
-        JOIN publisher_memberships m ON m.publisher_id=d.publisher_id WHERE d.id=$1 AND m.user_id=$2`, c.Param("id"), user).Scan(&publisher)
+	err := h.publisherForDataset(c, c.Param("id"), user, &publisher)
 	if err != nil {
 		respond(c, err)
 		return
@@ -176,6 +175,11 @@ func (h Handler) CreateVersion(c *gin.Context) {
 		return
 	}
 	c.JSON(201, gin.H{"versionId": id, "validation": report})
+}
+
+func (h Handler) publisherForDataset(c *gin.Context, datasetID, userID string, publisher *string) error {
+	return h.DB.QueryRowContext(c.Request.Context(), `SELECT d.publisher_id FROM datasets d
+        JOIN publisher_memberships m ON m.publisher_id=d.publisher_id WHERE d.id=$1 AND m.user_id=$2`, datasetID, userID).Scan(publisher)
 }
 func (h Handler) Publish(c *gin.Context) {
 	if !valid(c, "id", "versionId") {

@@ -54,6 +54,9 @@ func TestWorkflowIntegration(t *testing.T) {
 	if err != nil || !report.Passed {
 		t.Fatalf("create: %v %+v", err, report)
 	}
+	if _, err = db.ExecContext(ctx, "UPDATE dataset_versions SET schema_definition=jsonb_set(schema_definition,'{demo}','true') WHERE id=$1", first); err != nil {
+		t.Fatal(err)
+	}
 	if err = s.Publish(ctx, dataset, publisher, first); err != nil {
 		t.Fatal(err)
 	}
@@ -69,6 +72,10 @@ func TestWorkflowIntegration(t *testing.T) {
 	}
 	if err = s.Publish(ctx, dataset, publisher, second); err != nil {
 		t.Fatal(err)
+	}
+	var demo bool
+	if err = db.QueryRowContext(ctx, "SELECT COALESCE((schema_definition->>'demo')::boolean,false) FROM dataset_versions WHERE id=$1", second).Scan(&demo); err != nil || !demo {
+		t.Fatalf("demo label lost: %v", err)
 	}
 	if _, err = s.DeliverNotifications(ctx); err != nil {
 		t.Fatal(err)

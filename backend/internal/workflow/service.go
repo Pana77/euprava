@@ -102,6 +102,15 @@ func (s Service) Publish(ctx context.Context, datasetID, publisherID, versionID 
 	if number <= latest {
 		return ErrInvalid
 	}
+	// A new version cannot remove the demonstration label of a dataset.
+	if _, err = tx.ExecContext(ctx, `UPDATE dataset_versions SET schema_definition =
+        jsonb_set(schema_definition, '{demo}', 'true'::jsonb, true)
+        WHERE id=$1 AND EXISTS (
+          SELECT 1 FROM dataset_versions previous WHERE previous.dataset_id=$2
+          AND previous.published_at IS NOT NULL AND previous.schema_definition->'demo' = 'true'::jsonb
+        )`, versionID, datasetID); err != nil {
+		return err
+	}
 	if _, err = tx.ExecContext(ctx, "UPDATE dataset_versions SET published_at=now() WHERE id=$1", versionID); err != nil {
 		return err
 	}
