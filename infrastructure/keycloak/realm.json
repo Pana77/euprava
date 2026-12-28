@@ -12,6 +12,9 @@
       },
       {
         "name": "administrator"
+      },
+      {
+        "name": "mup_submitter"
       }
     ]
   },

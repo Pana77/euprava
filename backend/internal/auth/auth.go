@@ -12,9 +12,10 @@ import (
 )
 
 type Principal struct {
-	Subject string
-	Issuer  string
-	Roles   []string
+	Subject  string
+	Issuer   string
+	ClientID string
+	Roles    []string
 }
 
 type Verifier struct{ tokenVerifier *oidc.IDTokenVerifier }
@@ -39,6 +40,7 @@ func (v *Verifier) Verify(ctx context.Context, token string) (Principal, error) 
 	}
 	var claims struct {
 		Type        string `json:"typ"`
+		ClientID    string `json:"azp"`
 		RealmAccess struct {
 			Roles []string `json:"roles"`
 		} `json:"realm_access"`
@@ -52,7 +54,7 @@ func (v *Verifier) Verify(ctx context.Context, token string) (Principal, error) 
 	if claims.Type != "Bearer" {
 		return Principal{}, errors.New("invalid access token type")
 	}
-	return Principal{Subject: verified.Subject, Issuer: verified.Issuer, Roles: claims.RealmAccess.Roles}, nil
+	return Principal{Subject: verified.Subject, Issuer: verified.Issuer, ClientID: claims.ClientID, Roles: claims.RealmAccess.Roles}, nil
 }
 
 const principalKey = "authenticatedPrincipal"

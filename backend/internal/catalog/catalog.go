@@ -283,4 +283,13 @@ func (h Handler) Download(c *gin.Context) {
 	}
 	c.Data(http.StatusOK, "text/csv; charset=utf-8", data)
 }
+func (h Handler) DownloadInfo(c *gin.Context) {
+	d, ok := h.dataset(c)
+	if !ok {
+		return
+	}
+	base := "/api/v1/datasets/" + d.ID + "/download"
+	c.JSON(http.StatusOK, gin.H{"datasetId": d.ID, "versionId": d.VersionID, "maxRecords": 10000,
+		"formats": []gin.H{{"format": "csv", "url": base + "?format=csv"}, {"format": "json", "url": base + "?format=json"}}})
+}
 func mustJSON(v any) []byte { b, _ := json.Marshal(v); return b }

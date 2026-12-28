@@ -6,6 +6,7 @@ import (
 	"github.com/Pana77/euprava/backend/internal/auth"
 	"github.com/Pana77/euprava/backend/internal/catalog"
 	"github.com/Pana77/euprava/backend/internal/handlers"
+	"github.com/Pana77/euprava/backend/internal/integration"
 	"github.com/Pana77/euprava/backend/internal/middleware"
 	"github.com/Pana77/euprava/backend/internal/secured"
 	"github.com/Pana77/euprava/backend/internal/workflow"
@@ -28,6 +29,7 @@ func New(db handlers.Pinger, verifiers ...*auth.Verifier) *gin.Engine {
 	api.GET("/datasets/:id/records", h.Records)
 	api.GET("/datasets/:id/statistics", h.Statistics)
 	api.GET("/datasets/:id/download", h.Download)
+	api.GET("/datasets/:id/download-info", h.DownloadInfo)
 	api.GET("/datasets/:id/versions", h.Versions)
 	api.GET("/datasets/:id/versions/:versionId/validation", h.VersionReport)
 
@@ -38,6 +40,10 @@ func New(db handlers.Pinger, verifiers ...*auth.Verifier) *gin.Engine {
 	securedHandler := secured.Handler{DB: connection, Workflow: workflow.Service{DB: connection}}
 	protected := api.Group("")
 	protected.Use(auth.Authenticate(verifier))
+	mup := integration.Handler{DB: connection}
+	service := protected.Group("/integrations/mup")
+	service.Use(integration.RequireService())
+	service.POST("/submissions", mup.Submit)
 	protected.GET("/me", securedHandler.Me)
 	citizen := protected.Group("")
 	citizen.Use(auth.RequireRole("citizen"))
@@ -51,6 +57,8 @@ func New(db handlers.Pinger, verifiers ...*auth.Verifier) *gin.Engine {
 	publisher.POST("/datasets/:id/versions", securedHandler.CreateVersion)
 	admin := protected.Group("/admin")
 	admin.Use(auth.RequireRole("administrator"))
+	admin.GET("/integrations/mup/submissions", mup.History)
+	admin.POST("/integrations/mup/submissions/:id/publish", mup.Publish)
 	admin.GET("/datasets", securedHandler.AdminDatasets)
 	admin.POST("/datasets/:id/versions/:versionId/publish", securedHandler.Publish)
 	return router

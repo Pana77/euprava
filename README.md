@@ -4,7 +4,7 @@ A university project for discovering, inspecting, exporting, and publishing publ
 
 ## Project status
 
-Phase 2 provides the Go API foundation, PostgreSQL migrations, health endpoints, and initial tests. Phase 3 adds a responsive frontend with a demonstration catalog and Serbian localization. Phase 4 connects the catalog to PostgreSQL through the public API. Authentication and publishing remain planned. See [Backend setup](backend/README.md) for local startup instructions.
+The portal includes a PostgreSQL-backed catalog, a Serbian React interface, Keycloak SSO, publication workflows, subscriptions and notifications. MUP submission endpoints are implemented against a proposed contract. The separate MUP application is not connected. See [Backend setup](backend/README.md) for local startup instructions.
 
 ## Planned stack
 
@@ -41,6 +41,6 @@ Source code, technical documentation, API names, and commit messages use English
 
 ## Getting started
 
-Follow the [development guide](docs/DEVELOPMENT.md) for Windows startup and test commands. The current Compose configuration runs PostgreSQL only.
+Follow the [development guide](docs/DEVELOPMENT.md) for Windows startup and test commands. Compose runs PostgreSQL and Keycloak. See [SSO](docs/SSO.md) and [MUP integration](docs/INTEGRATION.md) for configuration.
 
 Version baseline: [Technology versions](docs/versions.md).

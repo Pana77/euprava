@@ -68,6 +68,15 @@ paths:
         '200': {description: Statistics with recordCount and numericColumns}
         '400': {$ref: '#/components/responses/BadRequest'}
         '404': {description: Dataset not found}
+  /api/v1/datasets/{id}/download-info:
+    parameters:
+      - {$ref: '#/components/parameters/Id'}
+    get:
+      summary: Read available download URLs and export limit
+      responses:
+        '200': {description: Dataset and version identifiers, formats with relative URLs, and maxRecords}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {description: Dataset not found}
   /api/v1/datasets/{id}/download:
     parameters:
       - {$ref: '#/components/parameters/Id'}
