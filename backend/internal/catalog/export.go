@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 func encodeCSV(rows []json.RawMessage) ([]byte, error) {
@@ -30,7 +31,9 @@ func encodeCSV(rows []json.RawMessage) ([]byte, error) {
 	var buffer bytes.Buffer
 	writer := csv.NewWriter(&buffer)
 	safe := func(s string) string {
-		if len(s) > 0 && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+		trimmed := strings.TrimLeftFunc(s, func(r rune) bool { return unicode.IsSpace(r) || r == '\ufeff' })
+		if strings.HasPrefix(s, "\t") || strings.HasPrefix(s, "\r") || strings.HasPrefix(s, "\n") ||
+			(len(trimmed) > 0 && strings.ContainsRune("=+-@", rune(trimmed[0]))) {
 			return "'" + s
 		}
 		return s
