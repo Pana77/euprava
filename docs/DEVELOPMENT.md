@@ -1,5 +1,7 @@
 # Development
 
+For a complete containerized demonstration, use the [Windows deployment guide](DEPLOYMENT.md). The app profile runs migrations automatically.
+
 ## Prerequisites
 Use Go compatible with `backend/go.mod`, Node.js 24 with npm, and Docker Desktop with Compose. Versions are documented in [versions](versions.md). Windows examples use PowerShell.
 

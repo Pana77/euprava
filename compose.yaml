@@ -1,4 +1,55 @@
 services:
+  migrate:
+    profiles: [app]
+    build: ./backend
+    image: opengov-backend:local
+    entrypoint: ["/app/migrate"]
+    environment:
+      DATABASE_URL: postgres://opengov:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/opengov?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    profiles: [app]
+    build: ./backend
+    image: opengov-backend:local
+    environment:
+      API_ADDRESS: :8080
+      DATABASE_URL: postgres://opengov:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/opengov?sslmode=disable
+      OIDC_ISSUER: http://localhost:8081/realms/opengov
+      OIDC_JWKS_URL: http://keycloak:8080/realms/opengov/protocol/openid-connect/certs
+      OIDC_AUDIENCE: opengov-api
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  frontend:
+    profiles: [app]
+    build: ./frontend
+    image: opengov-frontend:local
+    environment:
+      API_PROXY_TARGET: http://backend:8080
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
   postgres:
     image: postgres:18.7
     environment:

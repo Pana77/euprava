@@ -6,7 +6,7 @@ A university project for discovering, inspecting, exporting, and publishing publ
 
 The portal includes a PostgreSQL-backed catalog, a Serbian React interface, Keycloak SSO, publication workflows, subscriptions and notifications. MUP submission endpoints are implemented against a proposed contract. The separate MUP application is not connected. See [Backend setup](backend/README.md) for local startup instructions.
 
-## Planned stack
+## Technology stack
 
 | Area | Technology |
 | --- | --- |
@@ -41,6 +41,16 @@ Source code, technical documentation, API names, and commit messages use English
 
 ## Getting started
 
-Follow the [development guide](docs/DEVELOPMENT.md) for Windows startup and test commands. Compose runs PostgreSQL and Keycloak. See [SSO](docs/SSO.md) and [MUP integration](docs/INTEGRATION.md) for configuration.
+Install Docker Desktop with Compose. In PowerShell, from the repository root, copy `.env.example` to `.env` and replace each `CHANGE_ME` with a local URL-safe password. Then run
+
+```powershell
+docker compose --profile app up -d --build --wait
+docker compose --profile app ps
+docker compose --profile app exec backend /app/seed
+```
+
+Open http://localhost:5173. The seed is optional and inserts labeled demonstration datasets. API readiness is at http://localhost:8080/health/ready and Keycloak administration at http://localhost:8081. For a demo account, follow [SSO](docs/SSO.md) to create a user and assign roles. No account password is included in the repository.
+
+Run `docker compose --profile app down` to stop services while preserving volumes. See [Windows deployment](docs/DEPLOYMENT.md) for complete setup, troubleshooting and test commands, and [development](docs/DEVELOPMENT.md) for running Go and Node locally. See [MUP integration](docs/INTEGRATION.md) for configuration.
 
 Version baseline: [Technology versions](docs/versions.md).

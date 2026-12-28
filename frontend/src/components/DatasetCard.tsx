@@ -1,6 +1,11 @@
 import type { Dataset } from '../api/catalog'
 import type { Text } from '../localization'
 
+export function datasetPublisher(dataset: Dataset, t: Text) {
+  return dataset.demo && dataset.publisher === 'Demonstration Public Institute'
+    ? t.samplePublisher : dataset.publisher
+}
+
 export function datasetTitle(dataset: Dataset, t: Text) {
   const titles = [t.sampleTitle, t.schoolTitle, t.airTitle, t.economyTitle]
   return dataset.demo && dataset.id.startsWith('30000000-0000-4000-8000-')

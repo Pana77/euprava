@@ -77,5 +77,18 @@
   "publishAction": "Objavi verziju",
   "publishedSuccess": "Verzija je objavljena.",
   "subscribe": "Prati skup",
-  "unsubscribe": "Prestani da pratiš"
+  "unsubscribe": "Prestani da pratiš",
+  "recordMonth": "Mesec",
+  "recordValue": "Vrednost",
+  "recordPeriod": "Period",
+  "recordDate": "Datum",
+  "recordYear": "Godina",
+  "recordName": "Naziv",
+  "recordCountLabel": "Broj",
+  "citizenRole": "Građanin",
+  "publisherRole": "Izdavač podataka",
+  "administratorRole": "Administrator",
+  "publishedStatus": "Objavljeno",
+  "draftStatus": "Nacrt",
+  "pendingStatus": "Na čekanju"
 }

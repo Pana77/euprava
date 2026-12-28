@@ -1,6 +1,6 @@
 # Backend
 
-The Go API uses Gin and PostgreSQL. It provides health checks, migrations, and a read-only public catalog. Authentication and publishing remain planned.
+The Go API uses Gin and PostgreSQL. It provides health checks, migrations, a public catalog, authenticated publication and notification workflows, and proposed MUP integration endpoints.
 
 ## Local setup
 

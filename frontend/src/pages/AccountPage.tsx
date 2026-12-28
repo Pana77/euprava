@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { ResourceState } from '../components/ResourceState'
 import { useResource } from '../hooks/useResource'
 import type { Text } from '../localization'
+import { roleLabel, statusLabel } from '../localization/labels'
 
 export type AccountSection = 'account' | 'subscriptions' | 'notifications' | 'login' | 'admin'
 
@@ -22,11 +23,11 @@ function ProtectedView({ section, t }: { section: Exclude<AccountSection, 'login
     }
     if (section === 'admin' && allowed) {
       const result = await accountRequest<{ items: { id: string; title: string; status: string }[] }>('/admin/datasets', 'GET', undefined, signal)
-      return { items: result.items.map(item => item.title + ' · ' + item.id + ' · ' + item.status) }
+      return { items: result.items.map(item => item.title + ' · ' + item.id + ' · ' + statusLabel(item.status, t)) }
     }
     return { items: [] as string[] }
     // Refresh after a successful administrative operation.
-  }, [section, allowed, refresh])
+  }, [section, allowed, refresh, t])
   const resource = useResource(load)
   if (!allowed) return <p role="alert">{t.forbidden}</p>
   async function publish(event: React.FormEvent) {
@@ -37,7 +38,7 @@ function ProtectedView({ section, t }: { section: Exclude<AccountSection, 'login
     } catch { setMessage(t.error) }
   }
   return <>
-    {section === 'account' && <><p>{t.subject}: {auth.subject}</p><p>{t.roles}: {auth.roles.join(', ')}</p>
+    {section === 'account' && <><p>{t.subject}: {auth.subject}</p><p>{t.roles}: {auth.roles.map(role => roleLabel(role, t)).join(', ')}</p>
       <button onClick={() => { auth.logout().catch(() => setMessage(t.error)) }}>{t.logout}</button></>}
     {section !== 'account' && (!resource.data ? <ResourceState error={resource.error} retry={resource.retry} t={t} /> :
       resource.data.items.length ? <ul>{resource.data.items.map(item => <li key={item}>
